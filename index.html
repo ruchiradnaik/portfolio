@@ -53,6 +53,10 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .projs{list-style:none;padding:0!important;display:grid;gap:12px}
 .projs li+li{border-top:1px solid var(--line);padding-top:12px}
 .tech{font:12px var(--mono);color:var(--mute)}
+.quick{list-style:none;padding:0!important;margin:4px 0 12px!important}
+.quick li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line)}
+.bubble>p+ul{margin-top:4px}
+.bot:has(.quick){width:min(620px,92%)}.bot:has(.quick) .bubble{flex:1}
 .user{align-self:flex-end;max-width:min(540px,85%);background:var(--bubble);color:var(--on-bubble);border-radius:16px 4px 16px 16px;padding:10px 16px;margin-top:8px}
 .step{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;padding-left:40px}
 .step::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid var(--ok);flex:none;background:radial-gradient(var(--ok) 45%,transparent 50%)}
@@ -170,6 +174,8 @@ const PROJECTS=[
 const n=c=>PROJECTS.filter(p=>p.cat===c).length
 const AREAS=[['agents','AI agent systems'],['llm','LLM apps and RAG'],['ml','Machine learning and NLP'],['more','Cloud and the basics']]
 const CHIPS=k=>[...AREAS.filter(([a])=>a!==k).map(([a,t])=>[t,'builder.'+a]),['How does he build?','hand:engineer'],['Can I hire him?','hand:contact']]
+const linkset=p=>[p.site&&`<a href="${p.site}" target="_blank" rel="noopener">Site</a>`,p.pypi&&`<a href="${p.pypi}" target="_blank" rel="noopener">PyPI</a>`,p.repo&&`<a href="${GH}${p.repo}" target="_blank" rel="noopener">Code</a>`].filter(Boolean).join(' · ')
+const links=ps=>`<ul class="quick">${ps.map(p=>`<li><span>${p.name}</span><span>${linkset(p)}</span></li>`).join('')}</ul>`
 const projects=ps=>`<ul class="projs">${ps.map(p=>`<li><b>${p.name}</b> <span class="tech">${p.tech}</span><br>${p.what}<br>${[p.site&&`<a href="${p.site}" target="_blank" rel="noopener">Site</a>`,p.pypi&&`<a href="${p.pypi}" target="_blank" rel="noopener">PyPI</a>`,p.repo&&`<a href="${GH}${p.repo}" target="_blank" rel="noopener">Code</a>`].filter(Boolean).join(' · ')}</li>`).join('')}</ul>`
 
 // Each script is a list of events the bot plays on its own. chips = replies the visitor can pick.
@@ -194,7 +200,9 @@ const S={
 
  'builder.intro':[
   ['step','Opened <code>github.com/ruchiradnaik</code>'],['step',`Read ${PROJECTS.length} public projects`],
-  ['say',`I am Builder. Ruchir builds across four areas:<ul><li><b>AI agent systems</b> (${n('agents')}): agents that write, test and fix code or run errands, with safety rules in code and a person who approves.</li><li><b>LLM apps and RAG</b> (${n('llm')}): assistants, research search over long PDFs, a conversational recruitment form.</li><li><b>Machine learning and NLP</b> (${n('ml')}): prediction models, text understanding, image classification.</li><li><b>Cloud and the basics</b> (${n('more')}): CI/CD on AWS, classic apps, daily coding practice.</li></ul>Plus his day job: LLM infrastructure at Equations Work. Where should we start?`],
+  ['say',`I am Builder. Ruchir has ${PROJECTS.length} public projects on <a href="${GH}" target="_blank" rel="noopener">GitHub</a>, in four areas. Every one is linked below; pick an area for the details.`],
+  ['say',AREAS.map(([a,t])=>`<p><b>${t}</b></p>${links(PROJECTS.filter(p=>p.cat===a))}`).join('')],
+  ['card','Open his GitHub?','All his public code, in a new tab.',GH],
   ['chips',[['AI agent systems','builder.agents'],['LLM apps and RAG','builder.llm'],['Machine learning and NLP','builder.ml'],['Cloud and the basics','builder.more'],['His work experience','hand:guide.work']]]],
  'builder.agents':[
   ['user','AI agent systems'],['step','Read the READMEs'],
