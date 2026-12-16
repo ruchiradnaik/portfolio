@@ -62,53 +62,67 @@ const S={
   ['chips',[['Start over','hand:guide']]]]}
 
 const items=document.getElementById('items'),chips=document.getElementById('chips'),list=document.getElementById('list'),who=document.getElementById('who'),state=document.getElementById('state')
-const seen=new Set(),log={}
-let cur='',busy=false,idle=0,queue=Promise.resolve()
-const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms))
 const bot=id=>BOTS.find(b=>b.id===id)
+// Each bot keeps its own thread, queue and replies, so switching bots never loses or mixes up what one was saying.
+const T={}
+for(const b of BOTS){const el=document.createElement('div');el.className='thread';el.hidden=true;items.append(el);T[b.id]={el,queue:Promise.resolve(),busy:0,chips:'',started:false}}
+const seen=new Set()
+let cur='',idle=0
+// A hidden tab throttles timers, so skip the pauses there: the content is complete when the visitor comes back.
+const wait=ms=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches?Promise.resolve():new Promise(r=>setTimeout(r,ms))
 
 list.innerHTML=BOTS.map((b,i)=>`<button class="row" id="row-${b.id}" data-id="${b.id}"><i class="num">${i+1}</i><span class="av">${av(b.kind)}<span class="dot"></span></span><div><b>${b.name}</b><small>${b.job}</small></div></button>`).join('')
 
-function add(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;items.append(d);items.scrollTop=items.scrollHeight;return d}
-function setBusy(on){busy=on;document.getElementById('row-'+cur)?.classList.toggle('talk',on);state.className='state'+(on?' busy':'');state.lastElementChild.textContent=on?'Working':'Ready'}
+function add(id,html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;T[id].el.append(d);if(id===cur)items.scrollTop=items.scrollHeight;return d}
+function show(){const t=T[cur];chips.innerHTML=t.busy?'':t.chips;state.className='state'+(t.busy?' busy':'');state.lastElementChild.textContent=t.busy?'Working':'Ready'}
+function setBusy(id,d){const t=T[id];t.busy+=d;document.getElementById('row-'+id).classList.toggle('talk',t.busy>0);if(id===cur)show()}
 
 async function play(key){
- const b=bot(key.split('.')[0])
- setBusy(true);chips.innerHTML='';let next=''
- for(const [t,a,c,u] of S[key]){
-  if(t==='step'){const s=add(a,'step run');await wait(700);s.className='step'}
-  else if(t==='user')add(a,'user')
-  else if(t==='say'){const ty=add(`<span class="av">${av(b.kind)}</span><div class="bubble typing"><span></span><span></span><span></span></div>`,'bot talk');await wait(900);ty.classList.remove('talk');ty.lastElementChild.className='bubble';ty.lastElementChild.innerHTML=a}
-  else if(t==='card'){const tab=u.startsWith('mailto:')?'':' target="_blank" rel="noopener"' // a real link, so the browser opens it without a popup blocker in the way
-   const k=add(`<h3>${a}</h3><p>${c}</p><div class="btns"><a class="btn pri" href="${u}"${tab}>Approve</a><button class="btn">Not now</button></div>`,'card')
-   k.querySelectorAll('.btn').forEach((x,i)=>x.onclick=()=>setTimeout(()=>{k.className='card done';k.querySelector('.btns').innerHTML=`<p>${i?'Skipped.':`Approved. <a href="${u}"${tab}>Open it again</a>.`}</p>`}))}
-  else if(t==='chips')next=a.map(([l,g])=>`<button class="chip" data-go="${g}">${l}</button>`).join('')
-  await wait(350)}
- setBusy(false);if(next)chips.innerHTML=next;log[cur]=items.innerHTML;idle=0}
-
-function run(key){queue=queue.then(()=>play(key))}
+ const id=key.split('.')[0],b=bot(id),t=T[id],script=S[key]
+ if(!script)return
+ setBusy(id,1);let next=''
+ try{
+  for(const [k,a,c,u] of script){
+   if(k==='step'){const s=add(id,a,'step run');await wait(600);s.className='step'}
+   else if(k==='user')add(id,a,'user')
+   else if(k==='say'){const ty=add(id,`<span class="av">${av(b.kind)}</span><div class="bubble typing"><span></span><span></span><span></span></div>`,'bot talk');await wait(800);ty.classList.remove('talk');ty.lastElementChild.className='bubble';ty.lastElementChild.innerHTML=a;if(id===cur)items.scrollTop=items.scrollHeight}
+   else if(k==='card'){const tab=u.startsWith('mailto:')?'':' target="_blank" rel="noopener"' // a real link, so the browser opens it without a popup blocker in the way
+    add(id,`<h3>${a}</h3><p>${c}</p><div class="btns" data-u="${u}"><a class="btn pri" href="${u}"${tab}>Approve</a><button class="btn">Not now</button></div>`,'card')}
+   else if(k==='chips')next=a.map(([l,g])=>`<button class="chip" data-go="${g}">${l}</button>`).join('')
+   await wait(300)}
+ }finally{
+  if(next)t.chips=next
+  else if(!t.chips)t.chips=BOTS.filter(o=>o.id!==id).map(o=>`<button class="chip" data-go="hand:${o.id}">${o.job}</button>`).join('') // never leave a dead end
+  setBusy(id,-1);if(id===cur)idle=0}
+}
+function run(key){const t=T[key.split('.')[0]];t.queue=t.queue.then(()=>play(key)).catch(()=>{})}
 
 function open(id,from){
- if(cur)log[cur]=items.innerHTML
- cur=id;const b=bot(id)
- document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r.dataset.id===id))
+ if(!T[id])return
+ if(cur)T[cur].el.hidden=true
+ cur=id;idle=0;const b=bot(id)
+ document.querySelectorAll('.row').forEach(r=>{r.classList.toggle('on',r.dataset.id===id);r.setAttribute('aria-current',r.dataset.id===id?'true':'false')})
  document.getElementById('row-'+id).classList.remove('wants')
  who.innerHTML=`<span class="av">${av(b.kind)}</span><b>${b.name}</b>`
- items.innerHTML=log[id]||''
- if(from)add(`${bot(from).name} passed you to ${b.name}`,'hand')
- if(!seen.has(id)){seen.add(id);run(id+'.intro')}
+ T[id].el.hidden=false;show()
+ if(from)add(id,`${bot(from).name} passed you to ${b.name}`,'hand')
+ if(!T[id].started){T[id].started=true;seen.add(id);run(id+'.intro')}
+ items.scrollTop=items.scrollHeight
 }
 
-list.onclick=e=>{const r=e.target.closest('.row');if(r&&!busy)open(r.dataset.id)}
-chips.onclick=e=>{const c=e.target.closest('.chip');if(!c||busy)return;const g=c.dataset.go
- if(g.startsWith('hand:')){const[to,scene]=g.slice(5).split('.');if(!scene)add(c.textContent,'user');open(to,cur);if(scene)run(to+'.'+scene)}else run(g)}
+list.onclick=e=>{const r=e.target.closest('.row');if(r)open(r.dataset.id)}
+chips.onclick=e=>{const c=e.target.closest('.chip');if(!c||T[cur].busy)return;const g=c.dataset.go
+ if(g.startsWith('hand:')){const[to,scene]=g.slice(5).split('.');if(!scene)add(cur,c.textContent,'user');open(to,cur);if(scene)run(to+'.'+scene)}else run(g)}
+// Card buttons work after any number of bot switches because one listener handles them all.
+items.addEventListener('click',e=>{const x=e.target.closest('.btns .btn');if(!x)return;const k=x.closest('.card'),u=x.parentElement.dataset.u,yes=x.classList.contains('pri'),tab=u.startsWith('mailto:')?'':' target="_blank" rel="noopener"'
+ setTimeout(()=>{k.classList.add('done');x.parentElement.outerHTML=`<p>${yes?`Approved. <a href="${u}"${tab}>Open it again</a>.`:'Skipped.'}</p>`})})
 
-// Proactive: a quiet visitor gets a nudge; a bot the visitor has not met waves from the sidebar.
-setInterval(()=>{if(busy||document.hidden)return;idle++
+// Proactive: a quiet visitor gets one nudge per bot; a bot the visitor has not met waves from the list.
+setInterval(()=>{if(T[cur].busy||document.hidden)return;idle++
  if(idle===14&&S[cur+'.idle']&&!seen.has(cur+'.idle')){seen.add(cur+'.idle');run(cur+'.idle')}
  if(idle===24){const n=BOTS.find(b=>!seen.has(b.id));if(n)document.getElementById('row-'+n.id).classList.add('wants')}},1000)
 let away=0
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20000&&!busy){open('guide');run('guide.back')}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20000&&!T.guide.busy){open('guide');run('guide.back')}})
 
 open('guide')
 }
