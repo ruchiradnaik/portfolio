@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruchir Adnaik, drawing sheet</title>
+<meta name="claude:search" content="A portfolio laid out as an engineering drawing sheet on a fine grid, with a title block, blue line work and numbered callouts. Five line-drawn bots introduce an AI engineer, speak up on their own and hand the visitor between them. Projects listed as notes with links.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--film:#f5f7fa;--line:#0b3d91;--faint:rgb(11 61 145/.12);--ink:#141a24;--grey:#4c5566;--call:#d9481f;
+--cond:'Barlow Semi Condensed',ui-sans-serif,system-ui,sans-serif;--sans:'Barlow',ui-sans-serif,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:var(--film);color:var(--ink);font:16px/1.55 var(--sans);overflow:hidden;padding:14px}
+::selection{background:var(--line);color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--call);outline-offset:2px}
+a{color:var(--line);text-underline-offset:3px}
+/* the sheet: double border frame over a 8mm grid */
+.app{height:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);border:2px solid var(--line);outline:1px solid var(--line);outline-offset:4px;
+background-image:linear-gradient(var(--faint) 1px,transparent 1px),linear-gradient(90deg,var(--faint) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;border-right:2px solid var(--line);min-height:0}
+.view{padding:clamp(20px,3vw,40px);overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.view h1{font:700 clamp(52px,7.6vw,112px)/.9 var(--cond);letter-spacing:-.01em;color:var(--line);text-transform:uppercase}
+.dim{display:flex;align-items:center;gap:10px;font:500 13px var(--cond);color:var(--line)}
+.dim::before,.dim::after{content:'';flex:1;height:0;border-top:1px solid var(--line)}
+.dim span{padding:0 4px}
+.role{font:600 22px var(--cond);color:var(--ink)}
+.statement{max-width:48ch;color:var(--ink)}
+.roster{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:30px 44px minmax(0,1fr);align-items:center;gap:12px;padding:8px 6px;text-align:left;width:100%;min-height:52px;border:1px solid transparent;transition:border-color .2s,background-color .2s}
+.row:hover{border-color:var(--faint);background:#fff}
+.row.on{border-color:var(--line);background:#fff}
+.num{width:26px;height:26px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;font:700 13px var(--cond);font-style:normal;color:var(--line)}
+.row.wants .num{border-color:var(--call);color:var(--call)}
+.row b{display:block;font:700 18px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.01em}
+.row small{display:block;font-size:14px;color:var(--grey)}
+.av{position:relative;width:44px;height:44px;flex:none;display:block}
+.av svg{width:100%;height:100%;overflow:visible}
+.dot{position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--call);display:none}
+.row.wants .dot{display:block}
+/* title block */
+.tblock{display:grid;grid-template-columns:1.4fr 1fr 1fr;border-top:2px solid var(--line);background:#fff}
+.tblock div{padding:8px 12px;border-left:1px solid var(--line);font:600 15px var(--cond)}
+.tblock div:first-child{border-left:0}
+.tblock small{display:block;font:500 11px var(--cond);color:var(--grey)}
+/* the room: notes and callouts */
+.room{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;--col:max(20px,calc((100% - 680px)/2))}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px var(--col);border-bottom:1px solid var(--line);background:rgb(255 255 255/.7)}
+#who{display:flex;align-items:center;gap:10px;font:700 18px var(--cond);text-transform:uppercase;color:var(--line)}
+#who .av{width:30px;height:30px}
+#state{display:flex;align-items:center;gap:8px;font:600 13px var(--cond);color:var(--grey);text-transform:uppercase}
+#state i{width:8px;height:8px;border:1.5px solid var(--grey);border-radius:50%}
+#state.busy i{border-color:var(--call);background:var(--call);animation:pulse 1.2s infinite}
+#items{overflow-y:auto;padding:24px var(--col) 18px;display:flex;flex-direction:column;gap:12px;scrollbar-color:var(--faint) transparent}
+.bot{display:flex;gap:12px;align-items:flex-start}
+.bot>.av{width:36px;height:36px;margin-top:8px}
+.bubble{flex:1;position:relative;background:#fff;border:1.5px solid var(--line);padding:14px 18px 16px;font-size:16px}
+.bubble::before{content:'';position:absolute;left:-13px;top:22px;width:12px;border-top:1.5px solid var(--line)}
+.bubble p+p,.bubble ul{margin-top:8px}.bubble ul{padding-left:20px}
+.bubble b{font-weight:600}
+.bubble code{font:13px var(--mono)}
+.projs{list-style:none;padding:0!important;display:grid}
+.projs li{padding:10px 0;border-top:1px dashed var(--faint)}.projs li:first-child{border-top:0;padding-top:0}
+.tech{font:12px var(--mono);color:var(--grey)}
+.quick{list-style:none;padding:0!important;margin:4px 0 12px!important}
+.quick li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0;border-top:1px dashed rgb(11 61 145/.25)}
+.bubble>p{font:700 13px var(--cond);color:var(--line);text-transform:uppercase;margin-top:12px}.bubble>p:first-child{margin-top:0}
+.typing{flex:0 0 auto}
+.typing span{display:inline-block;width:6px;height:6px;border:1.5px solid var(--line);border-radius:50%;margin-right:5px;animation:bob 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+.user{align-self:flex-end;max-width:80%;background:var(--line);color:#fff;padding:9px 16px;font:600 15px var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.step{display:flex;align-items:center;gap:10px;padding-left:48px;font:500 14px var(--cond);color:var(--grey)}
+.step::before{content:'';width:11px;height:11px;border:1.5px solid var(--line);background:var(--line);flex:none;clip-path:polygon(0 0,100% 50%,0 100%)}
+.step.run::before{background:none;clip-path:none;border-radius:50%;border-top-color:transparent;animation:spin 1s linear infinite}
+.step code{font:12px var(--mono);color:var(--ink)}
+.hand{align-self:center;font:600 13px var(--cond);color:var(--line);text-transform:uppercase;border:1px dashed var(--line);padding:4px 12px;background:#fff}
+.card{margin-left:48px;background:#fff;border:1.5px solid var(--call);padding:16px 18px}
+.card h3{font:700 18px var(--cond);text-transform:uppercase;color:var(--call)}
+.card p{color:var(--grey);margin-top:4px}
+.card.done{border-color:var(--faint)}.card.done h3{color:var(--grey)}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{height:44px;padding:0 18px;border:1.5px solid var(--line);font:700 15px var(--cond);text-transform:uppercase;color:var(--line);transition:background-color .2s,color .2s}
+.btn.pri,.btn:hover{background:var(--line);color:#fff}
+.foot2{padding:12px var(--col) 14px;border-top:1px solid var(--line);background:rgb(255 255 255/.7)}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:#fff;font:700 15px var(--cond);text-transform:uppercase;color:var(--line);transition:background-color .2s,color .2s}
+.chip:hover{background:var(--line);color:#fff}
+.note{font:500 13px var(--cond);color:var(--grey);margin-top:8px}
+/* line-drawn bots: they draw themselves in, then glance and nod */
+.eyes{animation:blink 5s infinite;transform-origin:center;transform-box:fill-box}
+.pupils{animation:look 7s ease-in-out infinite}
+.av .body{stroke-dasharray:240;animation:draw 1.2s var(--ease) both}
+.av svg{animation:hover 3.6s ease-in-out infinite}
+.row:nth-child(2) svg,.row:nth-child(2) .pupils{animation-delay:-1.1s}.row:nth-child(3) svg,.row:nth-child(3) .pupils{animation-delay:-2.2s}.row:nth-child(4) svg,.row:nth-child(4) .pupils{animation-delay:-.6s}.row:nth-child(5) svg,.row:nth-child(5) .pupils{animation-delay:-3s}
+.row.talk svg,.bot.talk>.av svg{animation:speak .5s ease-in-out infinite}
+.row.wants svg{animation:nod 1.3s ease-in-out infinite}
+.bot,.user,.step,.card,.hand,.chip{animation:enter .45s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes look{0%,22%,100%{transform:none}28%,44%{transform:translate(2px,0)}50%,66%{transform:translate(-2px,0)}72%,90%{transform:translate(0,1px)}}
+@keyframes hover{50%{transform:translateY(-2px)}}
+@keyframes speak{50%{transform:translateY(-3px)}}
+@keyframes nod{25%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}}
+@keyframes enter{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:860px){
+body{padding:8px}
+.app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.left{border-right:0;border-bottom:2px solid var(--line)}
+.view{padding:14px 16px;gap:8px;overflow:visible}
+.view h1{font-size:clamp(38px,11vw,60px)}
+.statement,.dim,.tblock{display:none}
+.roster{display:flex;gap:4px;overflow-x:auto}
+.row{grid-template-columns:auto;width:auto;min-height:auto;padding:4px}
+.row div,.num{display:none}
+.step,.card{padding-left:0;margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="left">
+    <header class="view">
+      <h1>Ruchir Adnaik</h1>
+      <p class="role">AI Engineer, Pune</p>
+      <div class="dim"><span>Agents that do the work, safety rules in code, a person who approves</span></div>
+      <p class="statement">Five bots, drawn and scripted by Ruchir, walk you through his work. They speak up on their own and pass you between them. Every word is written ahead of time: no API, no model.</p>
+      <nav class="roster" id="list" aria-label="Bots"></nav>
+    </header>
+    <div class="tblock">
+      <div><small>Title</small>Ruchir Adnaik, portfolio</div>
+      <div><small>Drawn by</small>R. Adnaik</div>
+      <div><small>Sheet</small>1 of 1</div>
+    </div>
+  </div>
+  <main class="room">
+    <div class="head"><div id="who"></div><div id="state" aria-live="polite"><i></i><span>Ready</span></div></div>
+    <div id="items" aria-live="polite"></div>
+    <div class="foot2"><div id="chips"></div><p class="note">Pick a reply. The bots also speak up on their own if you stay quiet.</p></div>
+  </main>
+</div>
+<script>
+// Bots as line drawings in the sheet's blue.
+const SHAPE={
+ guide:'<circle cx="32" cy="34" r="23"/><path d="M32 4v7"/>',
+ builder:'<rect x="9" y="14" width="46" height="42"/><path d="M9 26h46"/>',
+ engineer:'<path d="M32 8l21 12v24L32 56 11 44V20z"/>',
+ now:'<path d="M12 56V32a20 20 0 0 1 40 0v24z"/><path d="M32 22v8l6 4"/>',
+ contact:'<path d="M32 9l25 46H7z" stroke-linejoin="round"/>'}
+const EYES={guide:[32,34],builder:[32,40],engineer:[32,42],now:[32,44],contact:[32,44]}
+function av(k){const[x,y]=EYES[k];return `<svg viewBox="0 0 64 64" aria-hidden="true"><g class="body" fill="#fff" stroke="#0b3d91" stroke-width="2.5">${SHAPE[k]}</g><g class="eyes"><g class="pupils" fill="#141a24"><circle cx="${x-6}" cy="${y}" r="2.6"/><circle cx="${x+6}" cy="${y}" r="2.6"/></g></g></svg>`}
+</script>
+<script src="app.js"></script>
+</body>
+</html>
