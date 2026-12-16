@@ -86,8 +86,8 @@ async function play(key){
    if(k==='step'){const s=add(id,a,'step run');await wait(600);s.className='step'}
    else if(k==='user')add(id,a,'user')
    else if(k==='say'){const ty=add(id,`<span class="av">${av(b.kind)}</span><div class="bubble typing"><span></span><span></span><span></span></div>`,'bot talk');await wait(800);ty.classList.remove('talk');ty.lastElementChild.className='bubble';ty.lastElementChild.innerHTML=a;if(id===cur)items.scrollTop=items.scrollHeight}
-   else if(k==='card'){const tab=u.startsWith('mailto:')?'':' target="_blank" rel="noopener"' // a real link, so the browser opens it without a popup blocker in the way
-    add(id,`<h3>${a}</h3><p>${c}</p><div class="btns" data-u="${u}"><a class="btn pri" href="${u}"${tab}>Approve</a><button class="btn">Not now</button></div>`,'card')}
+   else if(k==='card'){
+    add(id,`<h3>${a}</h3><p>${c}</p><div class="btns" data-u="${u}"><button class="btn pri">Approve</button><button class="btn">Not now</button></div>`,'card')}
    else if(k==='chips')next=a.map(([l,g])=>`<button class="chip" data-go="${g}">${l}</button>`).join('')
    await wait(300)}
  }finally{
@@ -97,7 +97,7 @@ async function play(key){
 }
 function run(key){const t=T[key.split('.')[0]];t.queue=t.queue.then(()=>play(key)).catch(()=>{})}
 
-function open(id,from){
+function openBot(id,from){
  if(!T[id])return
  if(cur)T[cur].el.hidden=true
  cur=id;idle=0;const b=bot(id)
@@ -110,19 +110,22 @@ function open(id,from){
  items.scrollTop=items.scrollHeight
 }
 
-list.onclick=e=>{const r=e.target.closest('.row');if(r)open(r.dataset.id)}
+list.onclick=e=>{const r=e.target.closest('.row');if(r)openBot(r.dataset.id)}
 chips.onclick=e=>{const c=e.target.closest('.chip');if(!c||T[cur].busy)return;const g=c.dataset.go
- if(g.startsWith('hand:')){const[to,scene]=g.slice(5).split('.');if(!scene)add(cur,c.textContent,'user');open(to,cur);if(scene)run(to+'.'+scene)}else run(g)}
+ if(g.startsWith('hand:')){const[to,scene]=g.slice(5).split('.');if(!scene)add(cur,c.textContent,'user');openBot(to,cur);if(scene)run(to+'.'+scene)}else run(g)}
 // Card buttons work after any number of bot switches because one listener handles them all.
+// Approve opens the link at once: a new tab, or this tab when the browser or an embedded viewer refuses new tabs.
+function go(u){if(u.startsWith('mailto:')){location.href=u;return}const w=window.open(u,'_blank');if(w)w.opener=null;else location.href=u}
 items.addEventListener('click',e=>{const x=e.target.closest('.btns .btn');if(!x)return;const k=x.closest('.card'),u=x.parentElement.dataset.u,yes=x.classList.contains('pri'),tab=u.startsWith('mailto:')?'':' target="_blank" rel="noopener"'
- setTimeout(()=>{k.classList.add('done');x.parentElement.outerHTML=`<p>${yes?`Approved. <a href="${u}"${tab}>Open it again</a>.`:'Skipped.'}</p>`})})
+ if(yes)go(u)
+ k.classList.add('done');x.parentElement.outerHTML=`<p>${yes?`Approved and opened. <a href="${u}"${tab}>Open it again</a>.`:'Skipped.'}</p>`})
 
 // Proactive: a quiet visitor gets one nudge per bot; a bot the visitor has not met waves from the list.
 setInterval(()=>{if(T[cur].busy||document.hidden)return;idle++
  if(idle===14&&S[cur+'.idle']&&!seen.has(cur+'.idle')){seen.add(cur+'.idle');run(cur+'.idle')}
  if(idle===24){const n=BOTS.find(b=>!seen.has(b.id));if(n)document.getElementById('row-'+n.id).classList.add('wants')}},1000)
 let away=0
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20000&&!T.guide.busy){open('guide');run('guide.back')}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>20000&&!T.guide.busy){openBot('guide');run('guide.back')}})
 
-open('guide')
+openBot('guide')
 }
