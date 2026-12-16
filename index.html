@@ -132,9 +132,9 @@ const BOTS=[
 
 const GH='https://github.com/ruchiradnaik/'
 const PROJECTS=[
- {name:'Henchly',repo:'henchly',site:'https://ruchiradnaik.github.io/henchly/',what:'Open-source AI teammates you host yourself. Bots run on 6 model providers with encrypted, user-owned keys, learn jobs from skill files, and ask before they send, book, buy or delete. Web, desktop (macOS, Windows) and phone.',tech:'TypeScript, Hono, Postgres, Tauri'},
  {name:'Kiln',repo:'kiln',site:'https://ruchiradnaik.github.io/kiln/',what:'A software factory in your team\'s chat (Slack, Google Chat, Teams). Agents plan, build, test and review in network-restricted containers; Claude builds and Codex reviews blind. 10 safety rules are checked in code, 175 tests, and a person merges every pull request.',tech:'Python, Docker'},
  {name:'Self-Healing APIs',pypi:'https://pypi.org/project/selfheal-api/',what:'Turns OpenTelemetry errors from a FastAPI service into GitHub issues, then has Claude Code agents plan, fix and review a draft PR for a person to approve. A rule-based gate decides what is safe to fix: 0 unsafe fix decisions in evaluation runs.',tech:'Python, FastAPI, OpenTelemetry'},
+ {name:'Henchly',repo:'henchly',site:'https://ruchiradnaik.github.io/henchly/',what:'Open-source AI teammates you host yourself. Bots run on 6 model providers with encrypted, user-owned keys, learn jobs from skill files, and ask before they send, book, buy or delete. Web, desktop (macOS, Windows) and phone.',tech:'TypeScript, Hono, Postgres, Tauri'},
  {name:'PULSE',repo:'PULSE',what:'Plan for multiplayer AI coding: shared visibility into what every developer\'s agent session is doing on one codebase.',tech:'Plan'},
  {name:'CodeSentinel AI',repo:'CodeSentinal',what:'AI development assistant for automated code fixing, project generation and chat, with 118 tests and CI.',tech:'Python, Streamlit, Docker'},
  {name:'Research RAG',repo:'Research_RAG',what:'Multimodal RAG over long research PDFs (50+ pages), covering both text and figures.',tech:'Python'},
@@ -156,7 +156,7 @@ const S={
  'guide.intro':[
   ['step','Noticed a new visitor'],['step','Read <code>about-ruchir.md</code>'],
   ['say','Hi, I am Guide. Ruchir built me and four other bots to introduce him, so you do not have to read a wall of text.'],
-  ['say','Short version: Ruchir is an AI Engineer at Equations Work in Pune. He builds AI agents that do real work and still ask a person before anything final.'],
+  ['say','Meet Ruchir Adnaik, an AI Engineer in Pune.<ul><li>At Equations Work he runs the company\'s AI gateway: one secured endpoint to every model, with MCP tools behind it.</li><li>On his own time he builds AI agents that write, test and fix code, with safety checks in code and a person making the final call.</li><li>He is a published co-author in applied AI (ICSIAIML 2025) and finishes his B.Tech in Computer Engineering in 2026.</li></ul>'],
   ['chips',[['What has he built?','hand:builder'],['Where has he worked?','guide.work'],['Who is he, really?','guide.story']]]],
  'guide.work':[
   ['user','Where has he worked?'],['step','Read <code>resume.pdf</code>'],
@@ -173,27 +173,27 @@ const S={
 
  'builder.intro':[
   ['step','Opened <code>github.com/ruchiradnaik</code>'],['step',`Read ${PROJECTS.length} public projects`],
-  ['say','I am Builder. Ruchir\'s three biggest projects:'],
+  ['say','I am Builder. Three projects show what Ruchir does best: agents that do the work, safety rules in code, and a person who approves the result.'],
   ['say',projects(PROJECTS.filter(p=>p.site||p.pypi))],
-  ['card','Open Henchly\'s site?','I will open it in a new tab.','https://ruchiradnaik.github.io/henchly/'],
-  ['chips',[['Show all his projects','builder.all'],['How is Henchly built?','hand:engineer'],['What is he doing now?','hand:now']]]],
+  ['card','Open his GitHub?','All his public code, in a new tab.','https://github.com/ruchiradnaik'],
+  ['chips',[['Show all his projects','builder.all'],['How does he build?','hand:engineer'],['What is he doing now?','hand:now']]]],
  'builder.all':[
   ['user','Show all his projects'],['step','Listed every public repository'],
   ['say','Everything else on his GitHub, newest work first:'],
   ['say',projects(PROJECTS.filter(p=>!p.site&&!p.pypi))],
   ['chips',[['How does he build?','hand:engineer'],['Can I hire him?','hand:contact']]]],
- 'builder.idle':[['say','Tip: the approval gate is the part Ruchir is proudest of. A bot can never run a risky step without a recorded OK. Want Engineer to explain it?'],['chips',[['Yes','hand:engineer']]]],
+ 'builder.idle':[['say','Notice the pattern? In every one of his agent projects, the AI can never take a risky step on its own: a person merges the PR, approves the fix or OKs the action. Want Engineer to explain how he builds that?'],['chips',[['Yes','hand:engineer']]]],
 
  'engineer.intro':[
-  ['step','Read <code>DESIGN.md</code> and <code>task.md</code>'],
-  ['say','I am Engineer. How Ruchir works:<ul><li><b>Simple first.</b> One process, one database, the smallest thing that works, then grow it when real use asks.</li><li><b>Prove it before building it.</b> Every feature has a demo that proves it and a kill criterion: if nobody uses it in two weeks, it goes.</li><li><b>Safety in code, not in prompts.</b> Risky tools are tagged in code, keys are encrypted, card numbers are blocked in the tool layer.</li></ul>'],
+  ['step','Read his projects and <code>resume.pdf</code>'],
+  ['say','I am Engineer. How Ruchir works:<ul><li><b>Safety in code, not in prompts.</b> Kiln checks 10 safety rules in code, each pinned by a test. Self-Healing APIs uses a rule-based gate: 0 unsafe fix decisions in evaluation. At work, every gateway request needs a valid JWT.</li><li><b>A person makes the final call.</b> His agents open draft PRs and ask for approval. They never merge or act on their own.</li><li><b>Simple first, then prove it.</b> He ships the smallest thing that works, tests it hard (175 tests in Kiln), and only grows it when real use asks.</li></ul>'],
   ['say','What he works with:<ul><li><b>AI:</b> LLMs, agents, multi-agent systems, RAG, MCP, LangChain, LangGraph, LiteLLM, llama.cpp, Hugging Face, fine-tuning, Claude Code, Codex</li><li><b>Code:</b> Python, TypeScript, SQL, FastAPI, Hono, React, PostgreSQL, Drizzle</li><li><b>Cloud:</b> Azure and Azure OpenAI, AWS Athena, Docker, Podman, GitHub Actions, Keycloak, OpenTelemetry</li></ul>'],
   ['chips',[['Show me the code','hand:builder'],['Can I hire him?','hand:contact']]]],
  'engineer.idle':[['say','Want the one-line version? He would rather delete code than add it.'],['chips',[['Talk to him','hand:contact']]]],
 
  'now.intro':[
   ['step','Checked his latest commits'],
-  ['say','I am Now. I watch what Ruchir is building this week:<ul><li>Letting Henchly bots use the screen of your own computer, with one approval per task.</li><li>Shared bots, so two people can work with the same team.</li><li>This portfolio, which you are looking at.</li></ul>'],
+  ['say','I am Now. Where Ruchir is today:<ul><li><b>At work:</b> AI Engineer at Equations Work since March 2026, running the LLM gateway, MCP tool server and Keycloak access for the OpenWolfPack project.</li><li><b>Studies:</b> final year of his B.Tech in Computer Engineering, ending in 2026.</li><li><b>Building:</b> open-source agent systems in public, plus this portfolio you are looking at.</li><li><b>Looking for:</b> roles and projects in AI engineering and agents.</li></ul>'],
   ['chips',[['Follow along','hand:contact']]]],
 
  'contact.intro':[

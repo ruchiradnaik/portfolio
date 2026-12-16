@@ -1,6 +1,6 @@
 # Ruchir's bots
 
-My portfolio, shaped like [Henchly](https://github.com/ruchiradnaik/henchly): five bots introduce me, speak up on their own, and hand you to each other.
+My portfolio: five bots introduce me, speak up on their own, and hand you to each other.
 
 There is no API and no model. Every reply is written ahead of time in `index.html`, so the site is one static page.
 
