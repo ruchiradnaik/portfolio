@@ -79,8 +79,9 @@ async function play(key){
   if(t==='step'){const s=add(a,'step run');await wait(700);s.className='step'}
   else if(t==='user')add(a,'user')
   else if(t==='say'){const ty=add(`<span class="av">${av(b.kind)}</span><div class="bubble typing"><span></span><span></span><span></span></div>`,'bot talk');await wait(900);ty.classList.remove('talk');ty.lastElementChild.className='bubble';ty.lastElementChild.innerHTML=a}
-  else if(t==='card'){const k=add(`<h3>${a}</h3><p>${c}</p><div class="btns"><button class="btn pri">Approve</button><button class="btn">Not now</button></div>`,'card')
-   k.querySelectorAll('button').forEach((x,i)=>x.onclick=()=>{k.className='card done';k.querySelector('.btns').innerHTML=`<p>${i?'Skipped.':u?'Approved. <a href="'+u+'" target="_blank" rel="noopener">Opening</a>.':'Approved. On the live site this opens the real link.'}</p>`;if(!i&&u)u.startsWith('mailto:')?location.href=u:window.open(u,'_blank','noopener')})}
+  else if(t==='card'){const tab=u.startsWith('mailto:')?'':' target="_blank" rel="noopener"' // a real link, so the browser opens it without a popup blocker in the way
+   const k=add(`<h3>${a}</h3><p>${c}</p><div class="btns"><a class="btn pri" href="${u}"${tab}>Approve</a><button class="btn">Not now</button></div>`,'card')
+   k.querySelectorAll('.btn').forEach((x,i)=>x.onclick=()=>setTimeout(()=>{k.className='card done';k.querySelector('.btns').innerHTML=`<p>${i?'Skipped.':`Approved. <a href="${u}"${tab}>Open it again</a>.`}</p>`}))}
   else if(t==='chips')next=a.map(([l,g])=>`<button class="chip" data-go="${g}">${l}</button>`).join('')
   await wait(350)}
  setBusy(false);if(next)chips.innerHTML=next;log[cur]=items.innerHTML;idle=0}
