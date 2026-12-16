@@ -132,8 +132,9 @@ const BOTS=[
 
 const GH='https://github.com/ruchiradnaik/'
 const PROJECTS=[
- {name:'Henchly',repo:'henchly',site:'https://ruchiradnaik.github.io/henchly/',what:'Open-source AI teammates you host yourself. Bots run on your own models and keys, learn jobs from skill files, and ask before they send, book, buy or delete. Web, desktop (macOS, Windows) and phone.',tech:'TypeScript, Tauri'},
- {name:'Kiln',repo:'kiln',site:'https://ruchiradnaik.github.io/kiln/',what:'A software factory in your team\'s chat. Agents plan, build, test and review in a sandbox; a person merges every pull request. It also turns repeated failures in your logs into tested fixes.',tech:'Python'},
+ {name:'Henchly',repo:'henchly',site:'https://ruchiradnaik.github.io/henchly/',what:'Open-source AI teammates you host yourself. Bots run on 6 model providers with encrypted, user-owned keys, learn jobs from skill files, and ask before they send, book, buy or delete. Web, desktop (macOS, Windows) and phone.',tech:'TypeScript, Hono, Postgres, Tauri'},
+ {name:'Kiln',repo:'kiln',site:'https://ruchiradnaik.github.io/kiln/',what:'A software factory in your team\'s chat (Slack, Google Chat, Teams). Agents plan, build, test and review in network-restricted containers; Claude builds and Codex reviews blind. 10 safety rules are checked in code, 175 tests, and a person merges every pull request.',tech:'Python, Docker'},
+ {name:'Self-Healing APIs',pypi:'https://pypi.org/project/selfheal-api/',what:'Turns OpenTelemetry errors from a FastAPI service into GitHub issues, then has Claude Code agents plan, fix and review a draft PR for a person to approve. A rule-based gate decides what is safe to fix: 0 unsafe fix decisions in evaluation runs.',tech:'Python, FastAPI, OpenTelemetry'},
  {name:'PULSE',repo:'PULSE',what:'Plan for multiplayer AI coding: shared visibility into what every developer\'s agent session is doing on one codebase.',tech:'Plan'},
  {name:'CodeSentinel AI',repo:'CodeSentinal',what:'AI development assistant for automated code fixing, project generation and chat, with 118 tests and CI.',tech:'Python, Streamlit, Docker'},
  {name:'Research RAG',repo:'Research_RAG',what:'Multimodal RAG over long research PDFs (50+ pages), covering both text and figures.',tech:'Python'},
@@ -149,18 +150,23 @@ const PROJECTS=[
  {name:'Hotel management',repo:'hotel-management-system',what:'Manages hotel bookings, rooms and customers.',tech:'Python'},
  {name:'Mood analyzer',repo:'Mood_Analyzer',what:'Analyzes mood and activity, then recommends music.',tech:'Python, notebooks'},
  {name:'HackerRank daily',repo:'Hacker-Rank-Codes-Daily-Pro',what:'Daily HackerRank solutions.',tech:'Python'}]
-const projects=ps=>`<ul class="projs">${ps.map(p=>`<li><b>${p.name}</b> <span class="tech">${p.tech}</span><br>${p.what}<br>${p.site?`<a href="${p.site}" target="_blank" rel="noopener">Site</a> · `:''}<a href="${GH}${p.repo}" target="_blank" rel="noopener">Code</a></li>`).join('')}</ul>`
+const projects=ps=>`<ul class="projs">${ps.map(p=>`<li><b>${p.name}</b> <span class="tech">${p.tech}</span><br>${p.what}<br>${[p.site&&`<a href="${p.site}" target="_blank" rel="noopener">Site</a>`,p.pypi&&`<a href="${p.pypi}" target="_blank" rel="noopener">PyPI</a>`,p.repo&&`<a href="${GH}${p.repo}" target="_blank" rel="noopener">Code</a>`].filter(Boolean).join(' · ')}</li>`).join('')}</ul>`
 
 // Each script is a list of events the bot plays on its own. chips = replies the visitor can pick.
 const S={
  'guide.intro':[
   ['step','Noticed a new visitor'],['step','Read <code>about-ruchir.md</code>'],
   ['say','Hi, I am Guide. Ruchir built me and four other bots to introduce him, so you do not have to read a wall of text.'],
-  ['say','Short version: Ruchir builds AI agents that do real work and still ask a person before anything final. His main project is Henchly, open-source AI teammates you host yourself.'],
-  ['chips',[['What has he built?','hand:builder'],['How does he think?','hand:engineer'],['Who is he, really?','guide.story']]]],
+  ['say','Short version: Ruchir is an AI Engineer at Equations Work in Pune. He builds AI agents that do real work and still ask a person before anything final.'],
+  ['chips',[['What has he built?','hand:builder'],['Where has he worked?','guide.work'],['Who is he, really?','guide.story']]]],
+ 'guide.work':[
+  ['user','Where has he worked?'],['step','Read <code>resume.pdf</code>'],
+  ['say','<ul class="projs"><li><b>AI Engineer, Equations Work</b> <span class="tech">Mar 2026 to now, Pune</span><br>Runs LiteLLM as the company-wide AI gateway for the OpenWolfPack project, with a custom MCP server for the tools agents call. Made every request carry a valid JWT, set up Keycloak with roles, and built clients that issue 15-minute tokens. Automated tool publishing behind static analysis, compiler checks and vulnerability scans, stored in Azure Blob Storage.</li><li><b>Data Science Intern, Analyttica Datalabs</b> <span class="tech">Oct 2025 to Jan 2026, Bangalore</span><br>Improved an LLM Copilot\'s Text-to-SQL accuracy with metadata for a client dataset on an AWS Athena lakehouse, and fixed or optimized 12+ SQL queries for the iLeaps platform.</li></ul>'],
+  ['chips',[['What has he built?','hand:builder'],['Who is he, really?','guide.story']]]],
  'guide.story':[
   ['user','Who is he, really?'],['step','Read <code>story.md</code>'],
-  ['say','Sample text, Ruchir writes the real one: where he grew up, how he got into building, and what pulls him toward agents that people can trust.'],
+  ['say','Ruchir is from Pune. He studied Computer Engineering at Vishwakarma University (B.Tech, 2022 to 2026, CGPA 8.22) and co-authored a paper at ICSIAIML 2025: an AI-powered adaptive learning coach for English language learners.'],
+  ['say','What drives him: AI that people can trust with real work. Every system he builds lets agents do the work, while safety lives in code and a person makes the final call.'],
   ['chips',[['Show me his work','hand:builder'],['I want to talk to him','hand:contact']]]],
  'guide.idle':[['say','Still here? Most visitors start with what he has built. Want me to pass you to Builder?'],['chips',[['Yes, show me','hand:builder'],['Not now','guide.quiet']]]],
  'guide.quiet':[['user','Not now'],['say','Fine by me. I will stay quiet until you click something.']],
@@ -168,35 +174,34 @@ const S={
 
  'builder.intro':[
   ['step','Opened <code>github.com/ruchiradnaik</code>'],['step',`Read ${PROJECTS.length} public projects`],
-  ['say','I am Builder. Ruchir\'s two biggest projects both have their own site:'],
-  ['say',projects(PROJECTS.filter(p=>p.site))],
+  ['say','I am Builder. Ruchir\'s three biggest projects:'],
+  ['say',projects(PROJECTS.filter(p=>p.site||p.pypi))],
   ['card','Open Henchly\'s site?','I will open it in a new tab.','https://ruchiradnaik.github.io/henchly/'],
   ['chips',[['Show all his projects','builder.all'],['How is Henchly built?','hand:engineer'],['What is he doing now?','hand:now']]]],
  'builder.all':[
   ['user','Show all his projects'],['step','Listed every public repository'],
   ['say','Everything else on his GitHub, newest work first:'],
-  ['say',projects(PROJECTS.filter(p=>!p.site))],
+  ['say',projects(PROJECTS.filter(p=>!p.site&&!p.pypi))],
   ['chips',[['How does he build?','hand:engineer'],['Can I hire him?','hand:contact']]]],
  'builder.idle':[['say','Tip: the approval gate is the part Ruchir is proudest of. A bot can never run a risky step without a recorded OK. Want Engineer to explain it?'],['chips',[['Yes','hand:engineer']]]],
 
  'engineer.intro':[
   ['step','Read <code>DESIGN.md</code> and <code>task.md</code>'],
   ['say','I am Engineer. How Ruchir works:<ul><li><b>Simple first.</b> One process, one database, the smallest thing that works, then grow it when real use asks.</li><li><b>Prove it before building it.</b> Every feature has a demo that proves it and a kill criterion: if nobody uses it in two weeks, it goes.</li><li><b>Safety in code, not in prompts.</b> Risky tools are tagged in code, keys are encrypted, card numbers are blocked in the tool layer.</li></ul>'],
-  ['say','Stack he reaches for: TypeScript, React, Hono, Postgres with Drizzle, pg-boss, the AI SDK, Playwright, and Tauri with Rust.'],
+  ['say','What he works with:<ul><li><b>AI:</b> LLMs, agents, multi-agent systems, RAG, MCP, LangChain, LangGraph, LiteLLM, llama.cpp, Hugging Face, fine-tuning, Claude Code, Codex</li><li><b>Code:</b> Python, TypeScript, SQL, FastAPI, Hono, React, PostgreSQL, Drizzle</li><li><b>Cloud:</b> Azure and Azure OpenAI, AWS Athena, Docker, Podman, GitHub Actions, Keycloak, OpenTelemetry</li></ul>'],
   ['chips',[['Show me the code','hand:builder'],['Can I hire him?','hand:contact']]]],
  'engineer.idle':[['say','Want the one-line version? He would rather delete code than add it.'],['chips',[['Talk to him','hand:contact']]]],
 
  'now.intro':[
   ['step','Checked his latest commits'],
   ['say','I am Now. I watch what Ruchir is building this week:<ul><li>Letting Henchly bots use the screen of your own computer, with one approval per task.</li><li>Shared bots, so two people can work with the same team.</li><li>This portfolio, which you are looking at.</li></ul>'],
-  ['say','On the live site I will read his GitHub activity when the page is built, so this list stays current with no API calls from your browser.'],
   ['chips',[['Follow along','hand:contact']]]],
 
  'contact.intro':[
   ['step','Prepared a short intro for you'],
-  ['say','I am Contact. Ruchir is open to roles and projects around AI agents and developer tools.'],
-  ['card','Open his résumé?','A PDF, about one page.',''],
-  ['card','Write to Ruchir?','Opens your email app with a short message ready to edit.',''],
+  ['say','I am Contact. Ruchir is open to roles and projects around AI agents and developer tools. Email: ruchiradnaik@gmail.com · <a href="https://www.linkedin.com/in/ruchir-adnaik" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/ruchiradnaik" target="_blank" rel="noopener">GitHub</a>'],
+  ['card','Open his résumé?','A one-page PDF.','resume.pdf'],
+  ['card','Write to Ruchir?','Opens your email app with a short message ready to edit.','mailto:ruchiradnaik@gmail.com?subject=Hello%20Ruchir'],
   ['chips',[['Start over','hand:guide']]]]}
 
 const items=document.getElementById('items'),chips=document.getElementById('chips'),list=document.getElementById('list'),who=document.getElementById('who'),state=document.getElementById('state')
@@ -218,7 +223,7 @@ async function play(key){
   else if(t==='user')add(a,'user')
   else if(t==='say'){const ty=add(`<span class="av">${av(b.kind)}</span><div class="bubble typing"><span></span><span></span><span></span></div>`,'bot');await wait(900);ty.lastElementChild.className='bubble';ty.lastElementChild.innerHTML=a}
   else if(t==='card'){const k=add(`<h3>${a}</h3><p>${c}</p><div class="btns"><button class="btn pri">Approve</button><button class="btn">Not now</button></div>`,'card')
-   k.querySelectorAll('button').forEach((x,i)=>x.onclick=()=>{k.className='card done';k.querySelector('.btns').innerHTML=`<p>${i?'Skipped.':u?'Approved. <a href="'+u+'" target="_blank" rel="noopener">Opening</a>.':'Approved. On the live site this opens the real link.'}</p>`;if(!i&&u)window.open(u,'_blank','noopener')})}
+   k.querySelectorAll('button').forEach((x,i)=>x.onclick=()=>{k.className='card done';k.querySelector('.btns').innerHTML=`<p>${i?'Skipped.':u?'Approved. <a href="'+u+'" target="_blank" rel="noopener">Opening</a>.':'Approved. On the live site this opens the real link.'}</p>`;if(!i&&u)u.startsWith('mailto:')?location.href=u:window.open(u,'_blank','noopener')})}
   else if(t==='chips')next=a.map(([l,g])=>`<button class="chip" data-go="${g}">${l}</button>`).join('')
   await wait(350)}
  setBusy(false);if(next)chips.innerHTML=next;log[cur]=items.innerHTML;idle=0}
