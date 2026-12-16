@@ -9,28 +9,9 @@ const BOTS=[
 
 const GH='https://github.com/ruchiradnaik/'
 const PROJECTS=[
- {name:'Kiln',cat:'agents',repo:'kiln',site:'https://ruchiradnaik.github.io/kiln/',what:'A software factory in your team\'s chat (Slack, Google Chat, Teams). Agents plan, build, test and review in network-restricted containers; Claude builds and Codex reviews blind. 10 safety rules are checked in code, 175 tests, and a person merges every pull request.',tech:'Python, Docker'},
- {name:'Self-Healing APIs',cat:'agents',pypi:'https://pypi.org/project/selfheal-api/',what:'Turns OpenTelemetry errors from a FastAPI service into GitHub issues, then has Claude Code agents plan, fix and review a draft PR for a person to approve. A rule-based gate decides what is safe to fix: 0 unsafe fix decisions in evaluation runs.',tech:'Python, FastAPI, OpenTelemetry'},
- {name:'Henchly',cat:'agents',repo:'henchly',site:'https://ruchiradnaik.github.io/henchly/',what:'Open-source AI teammates you host yourself. Bots run on 6 model providers with encrypted, user-owned keys, learn jobs from skill files, and ask before they send, book, buy or delete. Web, desktop (macOS, Windows) and phone.',tech:'TypeScript, Hono, Postgres, Tauri'},
- {name:'PULSE',cat:'agents',repo:'PULSE',what:'Plan for multiplayer AI coding: shared visibility into what every developer\'s agent session is doing on one codebase.',tech:'Plan'},
- {name:'CodeSentinel AI',cat:'llm',repo:'CodeSentinal',what:'AI development assistant for automated code fixing, project generation and chat, with 118 tests and CI.',tech:'Python, Streamlit, Docker'},
- {name:'Research RAG',cat:'llm',repo:'Research_RAG',what:'Multimodal RAG over long research PDFs (50+ pages), covering both text and figures.',tech:'Python'},
- {name:'Recruitment voice form',cat:'llm',repo:'fill_form_fixed',what:'Asks candidates questions in conversation, confirms each answer before saving, and outputs JSON, CSV and PDF.',tech:'Python, Streamlit'},
- {name:'AI Career Coach',cat:'llm',repo:'AI-Career-Coach',what:'Career-advice chatbot built on résumés, LinkedIn profiles and job descriptions.',tech:'Python, LLMs, RAG'},
- {name:'AWS ECR CI/CD',cat:'more',repo:'AWS-ECR-CI-CD',what:'A Node.js app with a pipeline that builds and pushes to AWS ECR.',tech:'JavaScript, AWS'},
- {name:'ML pipelines',cat:'ml',repo:'ML-PIPELINES',what:'Regression and classification models trained and served from small apps.',tech:'Python, scikit-learn'},
- {name:'Textual entailment',cat:'ml',repo:'Textual-Entailment-Recognition-System',what:'NLP system that decides whether a hypothesis follows from a premise: entailment, contradiction or neutral.',tech:'Transformers'},
- {name:'Object classification',cat:'ml',repo:'TeachableMachine-ObjectClassification-Python',what:'Object classification in Python with a Teachable Machine model.',tech:'Python'},
- {name:'Student performance',cat:'ml',repo:'student-performance-prediction',what:'Predicts student performance from study and background features.',tech:'Python, ML'},
- {name:'House prices',cat:'ml',repo:'house-price-prediction',what:'Predicts house prices from property features.',tech:'Python, ML'},
- {name:'Hotel management',cat:'more',repo:'hotel-management-system',what:'Manages hotel bookings, rooms and customers.',tech:'Python'},
- {name:'Mood analyzer',cat:'ml',repo:'Mood_Analyzer',what:'Analyzes mood and activity, then recommends music.',tech:'Python, notebooks'},
- {name:'HackerRank daily',cat:'more',repo:'Hacker-Rank-Codes-Daily-Pro',what:'Daily HackerRank solutions.',tech:'Python'}]
-const n=c=>PROJECTS.filter(p=>p.cat===c).length
-const AREAS=[['agents','AI agent systems'],['llm','LLM apps and RAG'],['ml','Machine learning and NLP'],['more','Cloud and the basics']]
-const CHIPS=k=>[...AREAS.filter(([a])=>a!==k).map(([a,t])=>[t,'builder.'+a]),['How does he build?','hand:engineer'],['Can I hire him?','hand:contact']]
-const linkset=p=>[p.site&&`<a href="${p.site}" target="_blank" rel="noopener">Site</a>`,p.pypi&&`<a href="${p.pypi}" target="_blank" rel="noopener">PyPI</a>`,p.repo&&`<a href="${GH}${p.repo}" target="_blank" rel="noopener">Code</a>`].filter(Boolean).join(' · ')
-const links=ps=>`<ul class="quick">${ps.map(p=>`<li><span>${p.name}</span><span>${linkset(p)}</span></li>`).join('')}</ul>`
+ {name:'Software Factory (Kiln)',repo:'kiln',site:'https://ruchiradnaik.github.io/kiln/',what:'A software factory in your team\'s chat (Slack, Google Chat, Teams). Agents plan, build, test and review in network-restricted containers; Claude builds and Codex reviews blind. 10 safety rules are checked in code, 175 tests, and a person merges every pull request.',tech:'Python, Docker'},
+ {name:'Henchly',repo:'henchly',site:'https://ruchiradnaik.github.io/henchly/',what:'Open-source AI teammates you host yourself. Bots run on 6 model providers with encrypted, user-owned keys, learn jobs from skill files, and ask before they send, book, buy or delete. Web, desktop (macOS, Windows) and phone.',tech:'TypeScript, Hono, Postgres, Tauri'},
+ {name:'Self-Healing APIs',pypi:'https://pypi.org/project/selfheal-api/',what:'Turns OpenTelemetry errors from a FastAPI service into GitHub issues, then has Claude Code agents plan, fix and review a draft PR for a person to approve. A rule-based gate decides what is safe to fix: 0 unsafe fix decisions in evaluation runs.',tech:'Python, FastAPI, OpenTelemetry'}]
 const projects=ps=>`<ul class="projs">${ps.map(p=>`<li><b>${p.name}</b> <span class="tech">${p.tech}</span><br>${p.what}<br>${[p.site&&`<a href="${p.site}" target="_blank" rel="noopener">Site</a>`,p.pypi&&`<a href="${p.pypi}" target="_blank" rel="noopener">PyPI</a>`,p.repo&&`<a href="${GH}${p.repo}" target="_blank" rel="noopener">Code</a>`].filter(Boolean).join(' · ')}</li>`).join('')}</ul>`
 
 // Each script is a list of events the bot plays on its own. chips = replies the visitor can pick.
@@ -54,31 +35,11 @@ const S={
  'guide.back':[['say','Welcome back. You were reading about Ruchir. Pick up where you left off?'],['chips',[['What has he built?','hand:builder'],['How to reach him','hand:contact']]]],
 
  'builder.intro':[
-  ['step','Opened <code>github.com/ruchiradnaik</code>'],['step',`Read ${PROJECTS.length} public projects`],
-  ['say',`I am Builder. Ruchir has ${PROJECTS.length} public projects on <a href="${GH}" target="_blank" rel="noopener">GitHub</a>, in four areas. Every one is linked below; pick an area for the details.`],
-  ['say',AREAS.map(([a,t])=>`<p><b>${t}</b></p>${links(PROJECTS.filter(p=>p.cat===a))}`).join('')],
+  ['step','Read <code>resume.pdf</code>'],['step','Opened each project'],
+  ['say','I am Builder. Three projects show what Ruchir does best: agents that do the work, safety rules in code, and a person who approves the result.'],
+  ['say',projects(PROJECTS)],
   ['card','Open his GitHub?','All his public code, in a new tab.',GH],
-  ['chips',[['AI agent systems','builder.agents'],['LLM apps and RAG','builder.llm'],['Machine learning and NLP','builder.ml'],['Cloud and the basics','builder.more'],['His work experience','hand:guide.work']]]],
- 'builder.agents':[
-  ['user','AI agent systems'],['step','Read the READMEs'],
-  ['say','His main focus. Each one lets AI do real work, while a person keeps the final say:'],
-  ['say',projects(PROJECTS.filter(p=>p.cat==='agents'))],
-  ['chips',CHIPS('agents')]],
- 'builder.llm':[
-  ['user','LLM apps and RAG'],['step','Read the READMEs'],
-  ['say','Apps built on language models and retrieval:'],
-  ['say',projects(PROJECTS.filter(p=>p.cat==='llm'))],
-  ['chips',CHIPS('llm')]],
- 'builder.ml':[
-  ['user','Machine learning and NLP'],['step','Read the READMEs'],
-  ['say','Where he started: models, data and text:'],
-  ['say',projects(PROJECTS.filter(p=>p.cat==='ml'))],
-  ['chips',CHIPS('ml')]],
- 'builder.more':[
-  ['user','Cloud and the basics'],['step','Read the READMEs'],
-  ['say','Infrastructure and fundamentals:'],
-  ['say',projects(PROJECTS.filter(p=>p.cat==='more'))],
-  ['chips',CHIPS('more')]],
+  ['chips',[['How does he build?','hand:engineer'],['His work experience','hand:guide.work'],['Can I hire him?','hand:contact']]]],
  'builder.idle':[['say','Notice the pattern? In every one of his agent projects, the AI can never take a risky step on its own: a person merges the PR, approves the fix or OKs the action. Want Engineer to explain how he builds that?'],['chips',[['Yes','hand:engineer']]]],
 
  'engineer.intro':[
